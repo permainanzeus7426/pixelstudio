@@ -1,0 +1,35 @@
+name: Render video dengan ElevenLabs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Siapkan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pasang dependensi
+        run: python -m pip install -r requirements.txt
+
+      - name: Buat video
+        run: python buat_animasi.py --tts elevenlabs
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: QyA8e1kNBFg3cIlYmwLn
+
+      - name: Simpan video untuk diunduh
+        uses: actions/upload-artifact@v4
+        with:
+          name: fakta-kucing-pixel
+          path: fakta-kucing-pixel.mp4
+          if-no-files-found: error
